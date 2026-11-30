@@ -130,7 +130,7 @@ let usdt=0;
 const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
 async function fx(){try{const r=await fetch('https://api.upbit.com/v1/ticker?markets=KRW-USDT');const x=await r.json();usdt=x[0].trade_price;$('usdt').textContent='USDT ₩'+usdt.toLocaleString('ko-KR')+' 기준 환산'}catch(e){}}
 /* ---- 테슬라 TSLA (Finnhub) ---- */
-const FH=['dc6fk11r01qodsd4pgeg','dc6fk11r01qodsd4pgf0'];let fhi=0,ts=0,tsLast=0;
+const FH=['dc6fk11r01qodsd4pgegdc6fk11r01qodsd4pgf0'];let fhi=0,ts=0,tsLast=0;
 function tsKrw(){if(ts&&usdt)$('tsK').textContent='≈ ₩'+Math.round(ts*usdt).toLocaleString('ko-KR')}
 async function tsla(){
   for(let n=0;n<FH.length;n++){
