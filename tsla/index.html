@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e11">
+<title>TSLA 테슬라 보드</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="../favicon.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TSLA 보드">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e11;--p1:#181a20;--p2:#1e2329;--p3:#2b3139;--line:#2b3139;--ink:#eaecef;--mute:#848e9c;--y:#fcd535;--y2:#f0b90b;--g:#0ecb81;--r:#f6465d;--b:#3b82f6}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.n{font-family:"IBM Plex Sans",Pretendard,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:680px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px calc(32px + env(safe-area-inset-bottom));perspective:1200px}
+.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}.m{color:var(--mute)}
+
+/* 상단 바 */
+.top{display:flex;align-items:center;gap:10px;padding:8px 4px 14px}
+.pair{font:700 20px "IBM Plex Sans",Pretendard,system-ui,sans-serif;letter-spacing:-.01em}
+.pair small{font:500 12px Pretendard;color:var(--mute);margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--p3)}
+.live{margin-left:auto;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.live i{width:6px;height:6px;border-radius:50%;background:#555}
+.live.on i{background:var(--g);box-shadow:0 0 8px var(--g)}
+.c3{width:30px;height:30px;position:relative;transform-style:preserve-3d;animation:spin 5s linear infinite;flex:none}
+.c3 span{position:absolute;inset:0;border-radius:50%}
+.c3 .f{background:radial-gradient(circle at 35% 30%,#ffe58a,#f0b90b 55%,#b98a06);display:grid;place-items:center;color:#1a1400;font:800 17px "IBM Plex Sans",Pretendard,system-ui,sans-serif}
+.c3 .f1{transform:translateZ(3px)}.c3 .f2{transform:rotateY(180deg) translateZ(3px)}.c3 .e{background:#9c7405}
+@keyframes spin{to{transform:rotateY(360deg)}}
+
+/* 패널 공통 + 3D */
+.pn{background:var(--p1);border-radius:14px;padding:16px;margin-bottom:10px;position:relative;transform-style:preserve-3d;transition:transform .18s ease-out;will-change:transform}
+.pn::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),#fcd53514,transparent 60%);opacity:var(--go,.6)}
+.lift{transform:translateZ(24px)}
+
+/* 가격 헤더 */
+.head{display:block}
+.price{font:600 clamp(32px,9vw,44px)/1.05 "IBM Plex Sans",Pretendard,system-ui,sans-serif;letter-spacing:-.02em;transition:color .2s}
+.fiat{font-size:13px;color:var(--mute);margin-top:4px}
+.chgp{display:inline-block;margin-top:8px;font:600 13px "IBM Plex Sans",Pretendard,system-ui,sans-serif;padding:3px 8px;border-radius:6px}
+.chgp.g{background:#0ecb8122}.chgp.r{background:#f6465d22}
+.s24{display:grid;grid-template-columns:1fr;gap:6px;font-size:12px}
+.s24 div{display:flex;justify-content:space-between;gap:8px}
+.s24 span:first-child{color:var(--mute)}
+.s24 span:last-child{font:500 12.5px "IBM Plex Sans",Pretendard,system-ui,sans-serif;white-space:nowrap}
+
+/* 차트 */
+.tabs{display:flex;gap:4px;margin:16px 0 8px;border-bottom:1px solid var(--line)}
+.tab{appearance:none;background:none;border:0;color:var(--mute);font:600 14px Pretendard;padding:8px 12px;min-height:40px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--ink);border-color:var(--y)}
+.tab:focus-visible{outline:2px solid var(--y)}
+.tabs .leg{margin-left:auto;align-self:center;font-size:11.5px;color:var(--mute)}
+.fig{position:relative;height:230px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* 업비트 · 김프 */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.duo .pn{margin:0 0 10px}
+.lb{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.ex{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font:700 10px "IBM Plex Sans",Pretendard,system-ui,sans-serif;color:#fff;background:#093687}
+.v{font:600 clamp(19px,5.6vw,24px)/1.25 "IBM Plex Sans",Pretendard,system-ui,sans-serif;margin-top:6px;white-space:nowrap}
+.sub{font:500 12px "IBM Plex Sans",Pretendard,system-ui,sans-serif;margin-top:2px;white-space:nowrap}
+
+/* 사이클 */
+.ttl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.ttl h2{margin:0;font-size:15px;font-weight:700}
+.ttl span{font-size:12px;color:var(--mute)}
+.track{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#3b2f06,var(--y2) 60%,var(--y));margin:34px 6px 10px}
+.mark{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--y);border:3px solid var(--p1);transform:translate(-50%,-50%);box-shadow:0 0 0 1px var(--y),0 0 16px #fcd53588;transition:left .6s cubic-bezier(.2,.8,.2,1)}
+.tip{position:absolute;bottom:18px;transform:translateX(-50%);font:600 12px "IBM Plex Sans",Pretendard,system-ui,sans-serif;background:var(--y);color:#181a20;padding:2px 7px;border-radius:4px;white-space:nowrap;transition:left .6s cubic-bezier(.2,.8,.2,1)}
+.ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
+.ends b{display:block;color:var(--ink);font:600 13px "IBM Plex Sans",Pretendard,system-ui,sans-serif}
+.ends div:last-child{text-align:right}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.st{background:var(--p2);border-radius:10px;padding:12px}
+.st .k{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.st .k i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.st .p{font:600 20px "IBM Plex Sans",Pretendard,system-ui,sans-serif;margin-top:4px;white-space:nowrap}
+.st .d{font-size:12px;color:var(--mute);word-break:keep-all}
+.st .big{font:600 22px "IBM Plex Sans",Pretendard,system-ui,sans-serif;margin-top:10px;padding-top:10px;border-top:1px solid var(--p3)}
+.st .big small{display:block;font:400 12px Pretendard;color:var(--mute)}
+.foot{font-size:11.5px;color:var(--mute);text-align:center;line-height:1.8;margin-top:6px}
+@media(max-width:400px){.head{grid-template-columns:1fr}.s24{grid-template-columns:1fr 1fr;column-gap:14px}}
+.pg{display:flex;gap:6px;margin:0 4px 12px}.pg a{flex:1;text-align:center;padding:9px 0;border-radius:10px;background:var(--p1);color:var(--mute);font:600 14px Pretendard;text-decoration:none}.pg a.on{background:var(--p3);color:var(--y)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="pg"><a href="../">₿ 비트코인</a><a href="./" class="on">T 테슬라</a></nav>
+  <div class="top">
+    <div class="pair">TSLA<small>나스닥</small></div>
+    <div class="live" id="live"><i></i><span id="clock">연결 중</span></div>
+  </div>
+
+  <section class="pn">
+    <div class="ttl"><h2>테슬라 현재가</h2><span id="tsT">나스닥 · 미국장 23:30~06:00</span></div>
+    <div class="lift">
+      <div class="price n" id="ts">–</div>
+      <div class="fiat n" id="tsK">&nbsp;</div>
+      <span class="chgp n" id="tsC">–</span>
+    </div>
+    <div class="s24" style="margin-top:12px">
+      <div><span>당일 고가</span><span class="n" id="tsH">–</span></div>
+      <div><span>당일 저가</span><span class="n" id="tsL">–</span></div>
+      <div><span>전일 종가</span><span class="n" id="tsP">–</span></div>
+    </div>
+    <div class="tradingview-widget-container" style="height:230px;margin-top:12px">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
+      {"symbol":"NASDAQ:TSLA","width":"100%","height":230,"locale":"kr","dateRange":"1D","colorTheme":"dark","isTransparent":true,"autosize":false,"chartOnly":true,"noTimeScale":false,"trendLineColor":"#fcd535","underLineColor":"rgba(252,213,53,0.15)","underLineBottomColor":"rgba(252,213,53,0)"}
+      </script>
+    </div>
+  </section>
+  <div class="foot">시세: Finnhub · 30초마다 갱신 · 차트: TradingView<br><span id="usdt"></span><br>미국장 밖에서는 직전 종가로 멈춰 있어요</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const sign=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
+const f2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let usdt=0;
+const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+async function fx(){try{const r=await fetch('https://api.upbit.com/v1/ticker?markets=KRW-USDT');const x=await r.json();usdt=x[0].trade_price;$('usdt').textContent='USDT ₩'+usdt.toLocaleString('ko-KR')+' 기준 환산'}catch(e){}}
+/* ---- 테슬라 TSLA (Finnhub) ---- */
+const FH=['dc6fk11r01qodsd4pgeg','dc6fk11r01qodsd4pgf0'];let fhi=0,ts=0,tsLast=0;
+function tsKrw(){if(ts&&usdt)$('tsK').textContent='≈ ₩'+Math.round(ts*usdt).toLocaleString('ko-KR')}
+async function tsla(){
+  for(let n=0;n<FH.length;n++){
+    try{const r=await fetch('https://finnhub.io/api/v1/quote?symbol=TSLA&token='+FH[fhi]);
+      if(r.status===401||r.status===403){fhi=(fhi+1)%FH.length;continue}
+      const q=await r.json();if(!q||!q.c){$('ts').textContent='–';return}
+      ts=q.c;const el=$('ts');el.textContent='$'+f2(q.c);el.className='price n '+(tsLast&&q.c<tsLast?'r':'g');tsLast=q.c;
+      const c=$('tsC');c.textContent=sign(q.dp||0);c.className='chgp n '+((q.dp||0)>=0?'g':'r');
+      $('tsH').textContent='$'+f2(q.h);$('tsL').textContent='$'+f2(q.l);$('tsP').textContent='$'+f2(q.pc);
+      const d=new Date(q.t*1000);$('tsT').textContent='나스닥 · '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+' 기준';
+      tsKrw();$('live').classList.add('on');$('clock').textContent=now();return}catch(e){}}
+  if(!ts)$('ts').textContent='연결 실패'}
+tsla();setInterval(tsla,30000);setInterval(tsKrw,5000);
+
+fx();setInterval(fx,60000);
+}
+</script>
+</body>
+</html>
