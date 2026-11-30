@@ -128,7 +128,7 @@ const sign=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
 const f2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 let usdt=0;
 const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
-async function fx(){try{const r=await fetch('https://api.upbit.com/v1/ticker?markets=KRW-USDT');const x=await r.json();usdt=x[0].trade_price;$('usdt').textContent='USDT ₩'+usdt.toLocaleString('ko-KR')+' 기준 환산'}catch(e){}}
+async function fx(){try{const r=await fetch('https://open.er-api.com/v6/latest/USD');const x=await r.json();usdt=x.rates.KRW;$('usdt').textContent='환율 $1 = ₩'+Math.round(usdt).toLocaleString('ko-KR');tsKrw()}catch(e){}}
 /* ---- 테슬라 TSLA (Finnhub) ---- */
 const FH=['dc6fk11r01qodsd4pgegdc6fk11r01qodsd4pgf0'];let fhi=0,ts=0,tsLast=0;
 function tsKrw(){if(ts&&usdt)$('tsK').textContent='≈ ₩'+Math.round(ts*usdt).toLocaleString('ko-KR')}
@@ -145,7 +145,7 @@ async function tsla(){
   if(!ts)$('ts').textContent='연결 실패'}
 tsla();setInterval(tsla,30000);setInterval(tsKrw,5000);
 
-fx();setInterval(fx,60000);
+fx();setInterval(fx,3600000);
 }
 </script>
 </body>
