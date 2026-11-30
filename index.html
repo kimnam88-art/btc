@@ -114,11 +114,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,sys
   </div>
 
   <section class="pn">
-    <div class="ttl"><h2>테슬라 TSLA</h2><span>나스닥 · 미국장 23:30~06:00</span></div>
-    <div class="tradingview-widget-container" style="height:220px">
+    <div class="ttl"><h2>테슬라 TSLA</h2><span id="tsT">나스닥 · 미국장 23:30~06:00</span></div>
+    <div class="lift">
+      <div class="price n" id="ts">–</div>
+      <div class="fiat n" id="tsK">&nbsp;</div>
+      <span class="chgp n" id="tsC">–</span>
+    </div>
+    <div class="s24" style="margin-top:12px">
+      <div><span>당일 고가</span><span class="n" id="tsH">–</span></div>
+      <div><span>당일 저가</span><span class="n" id="tsL">–</span></div>
+      <div><span>전일 종가</span><span class="n" id="tsP">–</span></div>
+    </div>
+    <div class="tradingview-widget-container" style="height:160px;margin-top:12px">
       <div class="tradingview-widget-container__widget"></div>
       <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js" async>
-      {"symbol":"NASDAQ:TSLA","width":"100%","height":220,"locale":"kr","dateRange":"1D","colorTheme":"dark","isTransparent":true,"autosize":false,"chartOnly":false,"noTimeScale":false,"trendLineColor":"#fcd535","underLineColor":"rgba(252,213,53,0.15)","underLineBottomColor":"rgba(252,213,53,0)"}
+      {"symbol":"NASDAQ:TSLA","width":"100%","height":160,"locale":"kr","dateRange":"1D","colorTheme":"dark","isTransparent":true,"autosize":false,"chartOnly":true,"noTimeScale":false,"trendLineColor":"#fcd535","underLineColor":"rgba(252,213,53,0.15)","underLineBottomColor":"rgba(252,213,53,0)"}
       </script>
     </div>
   </section>
@@ -287,6 +297,22 @@ const DOE=window.DeviceOrientationEvent;
 if(DOE&&typeof DOE.requestPermission==='function')$('coin').addEventListener('click',async()=>{try{if(await DOE.requestPermission()==='granted')addEventListener('deviceorientation',onOri)}catch(e){}});
 else if(DOE)addEventListener('deviceorientation',onOri);
 setTimeout(()=>{if(!sensorOn){$('sens').textContent='3D: 자동 모드 (https 링크로 열면 폰 기울기에 반응)';sway=requestAnimationFrame(swayLoop)}},2500);
+
+/* ---- 테슬라 TSLA (Finnhub) ---- */
+const FH=['dc6fk11r01qodsd4pgeg','dc6fk11r01qodsd4pgf0'];let fhi=0,ts=0,tsLast=0;
+function tsKrw(){if(ts&&usdt)$('tsK').textContent='≈ ₩'+Math.round(ts*usdt).toLocaleString('ko-KR')}
+async function tsla(){
+  for(let n=0;n<FH.length;n++){
+    try{const r=await fetch('https://finnhub.io/api/v1/quote?symbol=TSLA&token='+FH[fhi]);
+      if(r.status===401||r.status===403){fhi=(fhi+1)%FH.length;continue}
+      const q=await r.json();if(!q||!q.c){$('ts').textContent='–';return}
+      ts=q.c;const el=$('ts');el.textContent='$'+f2(q.c);el.className='price n '+(tsLast&&q.c<tsLast?'r':'g');tsLast=q.c;
+      const c=$('tsC');c.textContent=sign(q.dp||0);c.className='chgp n '+((q.dp||0)>=0?'g':'r');
+      $('tsH').textContent='$'+f2(q.h);$('tsL').textContent='$'+f2(q.l);$('tsP').textContent='$'+f2(q.pc);
+      const d=new Date(q.t*1000);$('tsT').textContent='나스닥 · '+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+' 기준';
+      tsKrw();return}catch(e){}}
+  if(!ts)$('ts').textContent='연결 실패'}
+tsla();setInterval(tsla,30000);setInterval(tsKrw,5000);
 
 drawAth();drawChart();setInterval(drawAth,60000);
 syncKlines();setInterval(syncKlines,600000);
