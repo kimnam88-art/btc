@@ -138,7 +138,7 @@ const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes(
 const sign=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
 const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
 const f2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-let ub=0,bn=0,usdt=0,lastBn=0;
+let ub=0,bn=0,usdt=0,fx=0,lastBn=0;
 const live={u:false,b:false};
 function setLive(){const on=live.u||live.b;$('live').classList.toggle('on',on);$('clock').textContent=on?now():'연결 중'}
 
@@ -156,8 +156,11 @@ function newPrice(p,d){
   if(d>S.athDate&&(S.low==null||p<S.low)){S.low=p;S.lowDate=d;return true}
   return false}
 
-function kimp(){if(ub&&bn&&usdt){const k=(ub/(bn*usdt)-1)*100;$('kp').textContent=sign(k);$('usdt').textContent='USDT ₩'+usdt.toLocaleString('ko-KR');
-  $('fiat').textContent='≈ ₩'+Math.round(bn*usdt).toLocaleString('ko-KR')}}
+/* 김프 = 업비트 원화가 ÷ (바이낸스 달러가 × 원/달러 환율) − 1 */
+function kimp(){if(ub&&bn&&fx){const k=(ub/(bn*fx)-1)*100;$('kp').textContent=sign(k);$('usdt').textContent='환율 $1 = ₩'+fx.toLocaleString('ko-KR',{maximumFractionDigits:1});
+  $('fiat').textContent='≈ ₩'+Math.round(bn*fx).toLocaleString('ko-KR')}}
+async function getFx(){for(const [u,f] of [['https://open.er-api.com/v6/latest/USD',j=>j.rates.KRW],['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',j=>j.usd.krw]]){try{const r=await fetch(u);const v=+f(await r.json());if(v>500){fx=v;kimp();return}}catch(e){}}}
+
 function setUb(code,price,rate){
   if(code==='KRW-BTC'){ub=price;$('ub').textContent='₩'+Math.round(price).toLocaleString('ko-KR');const p=rate*100;$('ubc').textContent=sign(p)+' 24h';$('ubc').className='sub n '+(p>=0?'g':'r')}
   if(code==='KRW-USDT')usdt=price;kimp()}
@@ -283,6 +286,7 @@ setTimeout(()=>{if(!sensorOn){$('sens').textContent='3D: 자동 모드 (https �
 
 drawAth();drawChart();setInterval(drawAth,60000);
 syncKlines();setInterval(syncKlines,600000);
+getFx();setInterval(getFx,600000);
 upbit();binance();
 }
 </script>

@@ -99,7 +99,7 @@ const $=id=>document.getElementById(id);
 if(!window.THREE){document.querySelector('#start p').textContent='3D 엔진을 불러오지 못했어요. 새로고침해 주세요.';throw 0}
 
 /* ================= 시세 ================= */
-const D={bn:0,bnP:0,ub:0,ubP:0,usdt:0,usdtP:0,coins:{}};
+const D={bn:0,bnP:0,ub:0,ubP:0,usdt:0,usdtP:0,fx:0,coins:{}};
 const KEY='btc-athlow-v1',BASE={ath:126273,athDate:'2025-10-06',low:55130,lowDate:'2026-11-21'};
 let S={...BASE};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ath>=BASE.ath)S=s}catch(e){}
@@ -130,14 +130,16 @@ async function sync(){for(const h of['https://api.binance.com','https://data-api
       if(+k[2]>S.ath){S.ath=+k[2];S.athDate=d;S.low=null;S.lowDate=null;ch=true;continue}
       if(d>S.athDate&&(S.low==null||+k[3]<S.low)){S.low=+k[3];S.lowDate=d;ch=true}}
     if(ch)save();dirty=true;return}catch(e){}}}
+async function getFx(){for(const [u,f] of [['https://open.er-api.com/v6/latest/USD',j=>j.rates.KRW],['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',j=>j.usd.krw]]){try{const r=await fetch(u);const v=+f(await r.json());if(v>500){D.fx=v;dirty=true;return}}catch(e){}}}
 upbit();binance();sync();setInterval(sync,600000);
+getFx();setInterval(getFx,600000);
 function boards(){
-  const k=D.ub&&D.bn&&D.usdt?(D.ub/(D.bn*D.usdt)-1)*100:null,t=dayN(todayKST());
+  const k=D.ub&&D.bn&&D.fx?(D.ub/(D.bn*D.fx)-1)*100:null,t=dayN(todayKST());
   const dd=D.bn?(D.bn/S.ath-1)*100:null,fl=D.bn&&S.low?(D.bn/S.low-1)*100:null;
   return[
     {t:'BINANCE  BTC/USDT',v:D.bn?usd(D.bn):'연결 중',s:D.bn?sign(D.bnP)+' 24h':'',c:D.bnP>=0?'#ff4636':'#3aa0ff'},
     {t:'UPBIT  BTC/KRW',v:D.ub?krw(D.ub):'연결 중',s:D.ub?sign(D.ubP)+' 24h':'',c:D.ubP>=0?'#ff4636':'#3aa0ff'},
-    {t:'김치프리미엄',v:k==null?'계산 중':sign(k),s:D.usdt?'USDT '+krw(D.usdt):'',c:'#fcd535'},
+    {t:'김치프리미엄',v:k==null?'계산 중':sign(k),s:D.fx?'환율 $1 = ₩'+D.fx.toLocaleString('ko-KR',{maximumFractionDigits:1}):'',c:'#fcd535'},
     {t:'ATH '+usd(S.ath),v:dd==null?'–':sign(dd),s:fmtD(S.athDate)+' · '+(t-dayN(S.athDate))+'일 지남',c:'#f6465d'},
     {t:'ATH 이후 저점 '+(S.low?usd(S.low):'–'),v:fl==null?'–':sign(fl),s:S.low?fmtD(S.lowDate)+' · ATH 후 '+(dayN(S.lowDate)-dayN(S.athDate))+'일째':'',c:'#0ecb81'}]}
 
@@ -228,7 +230,7 @@ function drawBig(){
   rr(g,30,96,1000,900,24,P1);
   const pc=D.bnP>=0?UP:DN;
   tx(g,D.bn?D.bn.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'연결 중',70,180,'800 104px',D.bn?pc:MU);
-  tx(g,D.bn&&D.usdt?'≈ ₩'+Math.round(D.bn*D.usdt).toLocaleString('ko-KR'):'',74,262,'500 34px',MU);
+  tx(g,D.bn&&D.fx?'≈ ₩'+Math.round(D.bn*D.fx).toLocaleString('ko-KR'):'',74,262,'500 34px',MU);
   if(D.bn){rr(g,70,296,190,54,10,D.bnP>=0?'#0ecb8126':'#f6465d26');tx(g,sign(D.bnP),165,324,'700 32px',pc,'center')}
   tx(g,'15분봉 · 최근 24시간',70,400,'700 30px',INK);g.fillStyle=Y;g.fillRect(70,424,300,5);
   g.fillStyle='#2b3139';g.fillRect(60,428,940,2);
@@ -254,13 +256,13 @@ function drawBig(){
     tx(g,tm(cs[0][0]),X0,964,'500 24px',MU);tx(g,tm(cs[Math.floor(cs.length/2)][0]),(X0+X1)/2,964,'500 24px',MU,'center');tx(g,tm(cs[cs.length-1][0]),X1,964,'500 24px',MU,'right');
   }else tx(g,'차트 불러오는 중…',530,700,'600 32px',MU,'center');
   /* 오른쪽 위: 업비트 · 김프 */
-  const k=D.ub&&D.bn&&D.usdt?(D.ub/(D.bn*D.usdt)-1)*100:null;
+  const k=D.ub&&D.bn&&D.fx?(D.ub/(D.bn*D.fx)-1)*100:null;
   rr(g,1050,96,474,240,22,P1);rr(g,1544,96,474,240,22,P1);
   rr(g,1086,132,34,34,6,'#093687');tx(g,'U',1103,150,'800 22px','#fff','center');tx(g,'업비트 BTC/KRW',1132,150,'600 28px',MU);
   tx(g,D.ub?'₩'+Math.round(D.ub).toLocaleString('ko-KR'):'연결 중',1086,226,'800 58px',INK);
   if(D.ub)tx(g,sign(D.ubP)+' 24h',1086,292,'600 28px',D.ubP>=0?UP:DN);
   tx(g,'김치프리미엄',1580,150,'600 28px',MU);tx(g,k==null?'계산 중':sign(k),1580,226,'800 64px',Y);
-  if(D.usdt)tx(g,'USDT ₩'+D.usdt.toLocaleString('ko-KR'),1580,292,'600 28px',MU);
+  if(D.fx)tx(g,'환율 $1 = ₩'+D.fx.toLocaleString('ko-KR',{maximumFractionDigits:1}),1580,292,'600 28px',MU);
   /* 저점 ↔ ATH 위치 */
   rr(g,1050,356,968,290,22,P1);
   tx(g,'저점 ↔ ATH 사이 현재 위치',1090,404,'700 34px',INK);tx(g,'ATH 후 '+(t-dayN(S.athDate))+'일',1978,404,'500 28px',MU,'right');
